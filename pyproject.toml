@@ -1,0 +1,14 @@
+[project]
+name = "magicsquare"
+version = "0.1.0"
+description = "MagicSquare_1004 — ECB + Dual-Track TDD"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "entity: Entity layer track (Dual-Track TDD)",
+    "control: Control layer track (Dual-Track TDD)",
+    "boundary: Boundary layer track (Dual-Track TDD)",
+]
