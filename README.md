@@ -86,7 +86,16 @@ Session 3(v0.1)은 이 문제를 막기 위해 **제출·완료 전 10선 검증
 MagicSquare/
 ├── README.md
 ├── docs/
-│   └── PRD.md                          # 제품 요구사항 (v0.1)
+│   ├── PRD.md                          # 제품 요구사항 (v0.1)
+│   └── RED-TODO.md                     # RED 단계 Todo (Dual-Track)
+├── src/
+│   ├── entity/
+│   ├── control/
+│   └── boundary/
+├── tests/
+│   ├── entity/
+│   ├── control/
+│   └── boundary/
 ├── Report/
 │   ├── 01.MagicSquare_ProblemDefinition_Report.md
 │   └── 01. MagicSquare_1004 Mom Test 보고서.md
@@ -97,13 +106,49 @@ MagicSquare/
 
 ---
 
+## RED 단계 체크리스트
+
+> 상세: [docs/RED-TODO.md](docs/RED-TODO.md) · **종료 조건:** 각 항목이 의도한 이유로 pytest **FAIL** (이후 GREEN에서 pass)
+
+**진행 규칙:** RED 턴당 테스트 1개 · `tests/`만 수정 · `src/` 수정 금지 · skip/xfail 금지
+
+### Boundary Track (`tests/boundary/test_u_*`)
+
+**입력 검증 (U-IN-*)**
+
+- [ ] **U-IN-01** — `grid=None` → `E003 INVALID_NULL`
+- [ ] **U-IN-02** — `grid=3×4` → `E001 INVALID_SIZE`
+- [ ] **U-IN-03** — 빈칸 0개 → `E002 INVALID_BLANKS`
+
+**출력·흐름 (U-OUT-* · U-FLOW-*)**
+
+- [ ] **U-OUT-01** — 유효 입력 G1 → `len(result)==6`
+- [ ] **U-FLOW-02** — `grid=None` → `execute()` 0회 호출
+
+### Logic Track (`tests/entity|control/test_d_*`)
+
+**entity**
+
+- [ ] **D-005** — 4×4 격자 → 빈칸(0) 정확히 2개
+- [ ] **D-006** — `MagicConstant` → `MAGIC_SUM == 34`
+- [ ] **D-LOC-01-1** — G1 → `blank_coords == [(1,3),(2,2)]`
+- [ ] **D-LOC-01-2** — G2 → `blank_coords == [(0,0),(0,1)]`
+- [ ] **D-LOC-01-3** — G3 → `blank_coords == []`
+
+**control — Validator (PRD TC-1~4)**
+
+- [ ] **D-001 / TC-1** — 행·열 34, ↘=30 → FAIL + ↘ 보고
+- [ ] **D-002 / TC-2** — 10선 34, 빈칸·중복 없음 → PASS
+- [ ] **D-003 / TC-3** — 빈칸(0) 1개 이상 → FAIL (미완료)
+- [ ] **D-004 / TC-4** — 1~16 중복 → FAIL
+
+---
+
 ## 시작하기
 
-> 구현 코드는 Session 3 진행 중 추가 예정입니다. (PRD Open Questions: 구현 언어·패키지 구조)
-
 1. [docs/PRD.md](docs/PRD.md)에서 Domain Rules·Functional Requirements 확인
-2. `SquareValidator` 구현 — 10선 검증 + 실패 줄 식별
-3. TC-1~4 테스트 통과 (Red → Green → Refactor)
+2. [docs/RED-TODO.md](docs/RED-TODO.md) 체크리스트 기준으로 RED → GREEN → REFACTOR 진행
+3. RED: 실패 테스트 작성 (`pytest tests/<layer>/ -v`) → GREEN: 최소 구현 → REFACTOR: 구조 개선
 
 ---
 
@@ -112,6 +157,7 @@ MagicSquare/
 | 문서 | 설명 |
 |------|------|
 | [docs/PRD.md](docs/PRD.md) | PRD v0.1 — Validator 범위, FR, 테스트 요구사항 |
+| [docs/RED-TODO.md](docs/RED-TODO.md) | RED 단계 Dual-Track Todo (Boundary U-* · Logic D-*) |
 | [Report/01.MagicSquare_ProblemDefinition_Report.md](Report/01.MagicSquare_ProblemDefinition_Report.md) | Mom Test + 문제 정의 통합 보고서 |
 
 ---
