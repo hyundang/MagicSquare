@@ -1,0 +1,47 @@
+# MagicSquare_1004 — Cursor Rules (초안)
+
+## 프로젝트
+4×4 부분 마방진 ECB + Dual-Track TDD. PRD·Report(01/02) 준수.
+
+## 도메인
+- 4×4 격자, 빈칸(0) **정확히 2개**, 나머지 1~16 중복 없음
+- 마방진 상수 **34** — `MagicConstant` SSOT (34·16 등 리터럴 산재 금지)
+- 정상 출력: `int[6]` = `[r1, c1, n1, r2, c2, n2]`, 좌표 **1-index**
+- 오류 코드 E001~E007 (boundary 정의·발행)
+  - **entity는 E001~E005 처리·발행·변환 금지** (entity는 도메인 데이터·규칙만)
+
+## 아키텍처 (ECB)
+- 의존 방향: **boundary → control → entity** (단방향)
+- **entity → \* import 금지** (entity는 최하위, 외부 레이어 참조 불가)
+- boundary: 입출력·오류 포맷·E001~E007
+- control: 오케스트레이션·검증·Solver 조율
+- entity: `MagicSquare`, `Cell`, `SolveResult` 등 순수 도메인
+
+## Dual-Track TDD
+| Track | Layer | Mock |
+|-------|-------|------|
+| **Logic** | entity, control | **Domain Mock 금지** — 실제 객체·규칙으로 검증 |
+| **UI** | boundary | **Mock 허용** — control/entity는 fake·stub 가능 |
+
+- 테스트 ID: **D-*** (Logic), **U-*** (UI)
+- 파일명: `test_d_*` (Logic), `test_u_*` (UI)
+- 디렉터리: `tests/entity`, `tests/control`, `tests/boundary`
+
+## TDD 규칙
+- **RED → GREEN → REFACTOR** 순서 엄수
+- **assert 완화·skip·xfail 금지** (테스트 삭제/무력화로 GREEN 만들지 말 것)
+- 한 번에 한 레이어·한 Track; Phase/Layer/Track을 답변·커밋 메시지에 명시
+- TC-1~4(PRD): 행·열 OK·↘ FAIL, 전체 PASS, 빈칸 FAIL, 중복 FAIL
+
+## AI 행동
+- **한국어**로 응답
+- TDD 작업 시 선언: `[Phase: RED|GREEN|REFACTOR] [Layer: entity|control|boundary] [Track: Logic|UI]`
+- 최소 diff; 요청 범위 밖 코드·파일 추가 금지
+- 솔루션 먼저 제안하지 말고 PRD·Mom Test 진짜 문제(10선 검증) 우선
+- **git commit은 사용자 요청 시만** (config 변경·force push 금지)
+
+## 금지
+- entity에서 boundary/control import
+- Logic Track에서 entity/control Domain Mock
+- 34·16 매직 넘버 직접 사용 (MagicConstant 경유)
+- entity가 E001~E005 처리
